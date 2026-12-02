@@ -1,0 +1,32 @@
+name: daily popular
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  popular:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require optional integration settings
+        env:
+          SHEET_URL: ${{ secrets.SHEET_URL }}
+          SHEET_SECRET: ${{ secrets.SHEET_SECRET }}
+        run: test -n "$SHEET_URL" && test -n "$SHEET_SECRET"
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # No pip install: popular.py is stdlib only, like reprice.py.
+      # Nothing is committed back - the Google Sheet IS the memory.
+      - name: Check what is popular on TCGplayer
+        env:
+          SHEET_URL: ${{ secrets.SHEET_URL }}
+          SHEET_SECRET: ${{ secrets.SHEET_SECRET }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python popular.py
